@@ -1,0 +1,83 @@
+<!-- pages/instrumentList/instrumentList.wxml -->
+<view class="container">
+  
+  <!-- 顶部的功能区 -->
+  <view class="top-actions">
+    <button class="action-btn" bindtap="goToRecords">
+      <text class="iconfont icon-history"></text> 查看历史记录
+    </button>
+    <button class="action-btn primary" bindtap="goToAddInstrument">
+      <text class="iconfont icon-add"></text> 添加仪器
+    </button>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <input 
+      class="search-input" 
+      placeholder="输入仪器编号或名称搜索..." 
+      placeholder-class="placeholder"
+      value="{{searchKeyword}}"
+      bindinput="handleSearchInput"
+      confirm-type="search"
+      bindconfirm="handleSearch"
+    />
+    <view class="search-btn" bindtap="handleSearch">
+      <text class="iconfont icon-search"></text> 搜索
+    </view>
+  </view>
+
+  <!-- Tab 筛选 -->
+  <view class="tab-container">
+    <view 
+      wx:for="{{['all', 'available', 'borrowed']}}" 
+      wx:key="*this" 
+      data-tab="{{item}}" 
+      class="tab-item {{activeTab === item ? 'active' : ''}}"
+      bindtap="handleTabChange"
+    >
+      {{statusMap[item]}}
+    </view>
+  </view>
+
+  <!-- 仪器列表 -->
+  <view class="list-container">
+    <view wx:for="{{instrumentList}}" wx:key="_id" class="instrument-card" bindtap="goToDetail" data-id="{{item._id}}">
+      <view class="card-left">
+        <text class="name">{{item.name}}</text>
+        <view class="details">
+          <text>ID: {{item.instrument_id}}</text>
+          <text>型号: {{item.model}}</text>
+        </view>
+      </view>
+      <view class="card-right">
+        <view class="status-tag {{item.status === '可用' ? 'available' : 'borrowed'}}">
+          {{item.status}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部加载提示和空状态 -->
+  <view wx:if="{{loading && instrumentList.length === 0}}" class="tip-text">
+    正在加载中...
+  </view>
+  
+  <view wx:elif="{{!loading && instrumentList.length === 0}}" class="tip-text empty-state">
+    抱歉，未找到匹配的仪器。
+  </view>
+  
+  <view wx:elif="{{!loading && instrumentList.length > 0}}">
+    <view class="load-more-tip">
+      <view wx:if="{{hasMore}}" class="loading-more">
+        <text class="loading-icon"></text>
+        加载更多...
+      </view>
+      <view wx:else class="no-more">
+        --- 已加载全部仪器 ---
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 为了使 iconfont 生效，需要确保在 app.wxss 或当前页面的 wxss 中引用了 iconfont 样式 -->

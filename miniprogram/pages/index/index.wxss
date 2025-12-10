@@ -1,0 +1,93 @@
+/* pages/index/index.wxss */
+.container {
+  background-color: #f7f7f7;
+  min-height: 100vh;
+  padding-bottom: 50rpx;
+}
+
+/* 顶部横幅 */
+.header-banner {
+  background-color: #0093E9; /* 主题蓝色 */
+  padding: 80rpx 40rpx;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 40rpx;
+  border-bottom-left-radius: 40rpx;
+  border-bottom-right-radius: 40rpx;
+}
+
+.title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+}
+
+.subtitle {
+  display: block;
+  font-size: 30rpx;
+  opacity: 0.9;
+  margin-top: 10rpx;
+}
+
+/* 导航卡片网格 */
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 0 30rpx;
+}
+
+.nav-card {
+  width: calc(50% - 15rpx); /* 两列布局，中间留出间距 */
+  background-color: #fff;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  margin-bottom: 30rpx;
+  padding: 40rpx 20rpx;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+}
+
+.nav-card:active {
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.1);
+}
+
+.icon-box {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20rpx;
+}
+
+.icon {
+  width: 60rpx;
+  height: 60rpx;
+}
+
+/* 颜色主题：与功能图标颜色对应 */
+.list-color { background-color: #e6f7ff; border: 1rpx solid #1890ff; }
+.add-color { background-color: #f6ffed; border: 1rpx solid #52c41a; }
+.record-color { background-color: #fff0f6; border: 1rpx solid #eb2f96; }
+
+
+.card-name {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.card-desc {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.disabled-card {
+  /* 针对“借用记录”功能，使其在未开发时显得灰暗 */
+  opacity: 0.6; 
+}

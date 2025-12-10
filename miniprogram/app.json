@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/instrumentList/instrumentList",
+    "pages/instrumentDetail/instrumentDetail",
+    "pages/index/index",
+    "pages/logs/logs",  
+     "pages/recordHistory/recordHistory",
+    "pages/records/records",
+    "pages/addInstrument/addInstrument"
+  ],
+  "window": {
+    "navigationBarTitleText": "实验室仪器管理",
+    "navigationBarBackgroundColor": "#0093E9",
+    "navigationBarTextStyle": "white"
+  },
+  "sitemapLocation": "sitemap.json"
+}

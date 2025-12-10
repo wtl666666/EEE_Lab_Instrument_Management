@@ -1,0 +1,149 @@
+/* pages/records/records.wxss */
+.container {
+  padding: 0;
+  min-height: 100vh;
+  background-color: #f7f7f7;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tab 切换栏 */
+.tab-container {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background-color: #fff;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tab-item {
+  padding: 15px 0;
+  font-size: 16px;
+  color: #999;
+  position: relative;
+  flex-grow: 1;
+  text-align: center;
+}
+
+.tab-active {
+  color: #007aff; /* 蓝色高亮 */
+  font-weight: bold;
+}
+
+.tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 20%;
+  right: 20%;
+  height: 3px;
+  background-color: #007aff;
+  border-radius: 2px;
+}
+
+/* 记录卡片样式 */
+.record-scroll {
+  flex: 1;
+  height: 0; /* 允许 scroll-view 占据剩余空间 */
+}
+
+.record-card {
+  background-color: #fff;
+  margin: 10px;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  position: relative;
+  transition: transform 0.2s;
+}
+
+.record-card:active {
+  transform: scale(0.99);
+  background-color: #f9f9f9;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.title-row {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.instrument-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.instrument-status {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #555;
+  background-color: #eef4ff;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.instrument-id-text {
+  font-weight: bold;
+  color: #007aff;
+}
+
+.info-row {
+  font-size: 14px;
+  color: #666;
+}
+
+.label {
+  min-width: 60px;
+  font-weight: 500;
+  color: #888;
+  margin-right: 10px;
+}
+
+.value {
+  flex: 1;
+  color: #333;
+}
+
+.purpose-text {
+  white-space: normal;
+}
+
+.time-row {
+  font-size: 12px;
+  color: #888;
+}
+
+.return-time-value {
+  color: #e64340; /* 红色标记归还时间 */
+}
+
+.arrow-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: #ccc;
+}
+
+/* 提示和加载样式 */
+.loading-box, .empty-message {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+  font-size: 16px;
+}

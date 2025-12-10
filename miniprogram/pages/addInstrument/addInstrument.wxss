@@ -1,0 +1,141 @@
+/* pages/addInstrument/addInstrument.wxss */
+.container {
+  padding: 30rpx 20rpx;
+  background-color: #f7f7f7;
+  min-height: 100vh;
+}
+
+.form-card {
+  background-color: #fff;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  padding: 40rpx 30rpx;
+}
+
+.form-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+  margin-bottom: 40rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.form-item {
+  display: flex;
+  align-items: center;
+  padding: 25rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+}
+
+.form-item.required::before {
+  content: '*';
+  color: #fa541c; /* 醒目的红色 */
+  position: absolute;
+  left: -20rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 32rpx;
+}
+
+.label {
+  font-size: 30rpx;
+  color: #666;
+  width: 150rpx; /* 固定标签宽度 */
+  flex-shrink: 0;
+}
+
+.input-field {
+  flex-grow: 1;
+  font-size: 30rpx;
+  color: #333;
+  height: 60rpx;
+  line-height: 60rpx;
+  padding-left: 10rpx;
+}
+
+/* Picker 样式 */
+.picker-value {
+  flex-grow: 1;
+  font-size: 30rpx;
+  color: #999;
+  padding-left: 10rpx;
+}
+
+.picker-value.selected {
+  color: #333;
+}
+
+.arrow-icon {
+  font-size: 30rpx;
+  color: #ccc;
+  margin-left: 20rpx;
+}
+
+/* 文本域特殊处理 */
+.textarea-item {
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 40rpx;
+}
+
+.textarea-item .label {
+  width: 100%;
+  margin-bottom: 15rpx;
+  padding-left: 0;
+}
+
+textarea {
+  width: 100%;
+  height: 150rpx;
+  border: 1rpx solid #e0e0e0;
+  padding: 15rpx;
+  box-sizing: border-box;
+  border-radius: 10rpx;
+  font-size: 30rpx;
+  line-height: 1.5;
+}
+
+.required-note {
+    font-size: 26rpx;
+    color: #999;
+    text-align: right;
+    margin-top: -10rpx;
+    margin-bottom: 30rpx;
+}
+
+.required-star {
+    color: #fa541c;
+    margin-right: 5rpx;
+    font-weight: bold;
+}
+
+/* 按钮样式 */
+.submit-btn, .reset-btn {
+  width: 100%;
+  height: 90rpx;
+  line-height: 90rpx;
+  font-size: 34rpx;
+  font-weight: bold;
+  border-radius: 45rpx;
+  margin-top: 20rpx;
+  transition: opacity 0.2s;
+}
+
+.submit-btn {
+  background-color: #0093E9;
+  color: #fff;
+  margin-bottom: 20rpx;
+}
+
+.submit-btn[disabled] {
+  background-color: #a0cfff;
+}
+
+.reset-btn {
+  background-color: #f0f0f0;
+  color: #666;
+  border: 1rpx solid #ddd;
+} 

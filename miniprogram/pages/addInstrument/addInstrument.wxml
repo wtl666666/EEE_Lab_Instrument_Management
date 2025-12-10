@@ -1,0 +1,115 @@
+<!-- pages/addInstrument/addInstrument.wxml -->
+<view class="container">
+  <view class="form-card">
+    <view class="form-title">录入新仪器信息</view>
+
+    <!-- 仪器名称 (必填) -->
+    <view class="form-item required">
+      <text class="label">名称</text>
+      <input 
+        class="input-field" 
+        placeholder="请输入仪器全称" 
+        data-field="name" 
+        bindinput="handleInput" 
+        value="{{instrumentData.name}}"
+      />
+    </view>
+
+    <!-- 仪器编号 (必填) -->
+    <view class="form-item required">
+      <text class="label">编号</text>
+      <input 
+        class="input-field" 
+        placeholder="请输入唯一仪器编号 (如：EQP001)" 
+        data-field="instrument_id" 
+        bindinput="handleInput" 
+        value="{{instrumentData.instrument_id}}"
+      />
+    </view>
+
+    <!-- 型号规格 -->
+    <view class="form-item">
+      <text class="label">型号</text>
+      <input 
+        class="input-field" 
+        placeholder="请输入型号规格" 
+        data-field="model" 
+        bindinput="handleInput" 
+        value="{{instrumentData.model}}"
+      />
+    </view>
+
+    <!-- 分类 (使用 Picker) -->
+    <view class="form-item">
+      <text class="label">分类</text>
+      <picker 
+        mode="selector" 
+        range="{{categories}}" 
+        bindchange="handleCategoryChange"
+      >
+        <view class="picker-value {{instrumentData.category ? 'selected' : ''}}">
+          {{instrumentData.category || '请选择仪器分类'}}
+        </view>
+      </picker>
+      <text class="arrow-icon">></text>
+    </view>
+    
+    <!-- 存放位置 -->
+    <view class="form-item">
+      <text class="label">位置</text>
+      <input 
+        class="input-field" 
+        placeholder="请输入存放实验室/房间号" 
+        data-field="location" 
+        bindinput="handleInput" 
+        value="{{instrumentData.location}}"
+      />
+    </view>
+
+    <!-- 负责人 -->
+    <view class="form-item">
+      <text class="label">负责人</text>
+      <input 
+        class="input-field" 
+        placeholder="请输入仪器负责人姓名" 
+        data-field="principal" 
+        bindinput="handleInput" 
+        value="{{instrumentData.principal}}"
+      />
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-item textarea-item">
+      <text class="label">备注</text>
+      <textarea 
+        placeholder="请输入设备相关重要说明（如采购日期、维护信息等）" 
+        data-field="notes" 
+        bindinput="handleInput" 
+        value="{{instrumentData.notes}}"
+        maxlength="200"
+      />
+    </view>
+    
+    <view class="required-note">
+        <text class="required-star">*</text> 为必填项
+    </view>
+
+    <!-- 提交按钮 -->
+    <button 
+      class="submit-btn" 
+      bindtap="submitForm" 
+      disabled="{{isSubmitting}}"
+    >
+      {{isSubmitting ? '提交中...' : '确认添加'}}
+    </button>
+    
+    <button 
+      class="reset-btn" 
+      bindtap="resetForm" 
+      disabled="{{isSubmitting}}"
+    >
+      清空表单
+    </button>
+    
+  </view>
+</view>

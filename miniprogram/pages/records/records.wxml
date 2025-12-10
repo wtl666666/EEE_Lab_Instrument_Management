@@ -1,0 +1,67 @@
+<!-- pages/records/records.wxml -->
+<view class="container">
+    <!-- 顶部 Tab 切换栏 -->
+    <view class="tab-container">
+        <view wx:for="{{tabList}}" wx:key="id" 
+              data-id="{{item.id}}" 
+              bindtap="handleTabChange" 
+              class="tab-item {{activeTab === item.id ? 'tab-active' : ''}}">
+            <text>{{item.name}}</text>
+        </view>
+    </view>
+
+    <!-- 加载中提示 -->
+    <view wx:if="{{loading}}" class="loading-box">
+        <text>加载中...</text>
+    </view>
+
+    <!-- 记录列表 -->
+    <scroll-view wx:else scroll-y class="record-scroll">
+        <block wx:if="{{records.length > 0}}">
+            <view wx:for="{{records}}" wx:key="_id" wx:for-item="item" class="record-card" 
+                  data-id="{{item.instrument_doc_id}}" bindtap="goToInstrumentDetail">
+
+                <!-- 第一行：仪器名称 & 状态/ID -->
+                <view class="row title-row">
+                    <!-- 仪器名称 -->
+                    <text class="instrument-name">{{item.instrumentDetail.name}}</text>
+                    
+                    <!-- 仪器编号 (User-facing ID) -->
+                    <view class="instrument-status">
+                        <text class="status-label">编号: </text>
+                        <text class="instrument-id-text">{{item.instrumentDetail.instrument_id || item.instrument_id}}</text>
+                    </view>
+                </view>
+
+                <!-- 第二行：借用人 & 用途 -->
+                <view class="row info-row">
+                    <text class="label">借用人:</text>
+                    <text class="value">{{item.borrower_name}}</text>
+                </view>
+                <view class="row info-row">
+                    <text class="label">用途:</text>
+                    <text class="value purpose-text">{{item.purpose}}</text>
+                </view>
+
+                <!-- 第三行：借出时间 (FIX: 直接绑定格式化后的字段) -->
+                <view class="row time-row">
+                    <text class="label">借出时间:</text>
+                    <text class="value">{{item.formatted_borrow_time}}</text>
+                </view>
+                
+                <!-- 仅在“历史记录”中显示归还时间 (FIX: 直接绑定格式化后的字段) -->
+                <view wx:if="{{activeTab === 'history'}}" class="row time-row">
+                    <text class="label">归还时间:</text>
+                    <text class="value return-time-value">{{item.formatted_return_time}}</text>
+                </view>
+
+                <!-- 箭头提示可点击 -->
+                <view class="arrow-icon">></view>
+
+            </view>
+        </block>
+        <view wx:else class="empty-message">
+            <text>暂无{{activeTab === 'borrowed' ? '借出中' : '历史'}}记录。</text>
+        </view>
+    </scroll-view>
+</view>

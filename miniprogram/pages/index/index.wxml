@@ -1,0 +1,41 @@
+<!-- pages/index/index.wxml -->
+<view class="container">
+  <view class="header-banner">
+    <text class="title">实验室设备管理</text>
+    <text class="subtitle">让设备状态一目了然</text>
+  </view>
+
+  <view class="card-grid">
+    
+    <!-- 核心功能：仪器列表 -->
+    <view class="nav-card" bindtap="goToInstrumentList">
+      <view class="icon-box list-color">
+        <!-- 列表图标 -->
+        <image src="https://placehold.co/60x60/87CEFA/FFFFFF?text=List" class="icon"></image>
+      </view>
+      <view class="card-name">仪器列表</view>
+      <view class="card-desc">查看所有设备信息及状态</view>
+    </view>
+    
+    <!-- 管理功能：添加仪器 (仅管理员可见) -->
+    <view wx:if="{{isAdmin}}" class="nav-card" bindtap="goToAddInstrument">
+      <view class="icon-box add-color">
+        <!-- 添加图标 -->
+        <image src="https://placehold.co/60x60/3CB371/FFFFFF?text=Add" class="icon"></image>
+      </view>
+      <view class="card-name">添加新设备</view>
+      <view class="card-desc">录入新设备的详细信息</view>
+    </view>
+
+    <!-- 扩展功能：借用记录 -->
+    <view class="nav-card disabled-card" bindtap="goToRecords">
+      <view class="icon-box record-color">
+        <!-- 记录图标 -->
+        <image src="https://placehold.co/60x60/FFA07A/FFFFFF?text=Rec" class="icon"></image>
+      </view>
+      <view class="card-name">借用记录</view>
+      <view class="card-desc">查询历史借出与归还记录</view>
+    </view>
+
+  </view>
+</view>

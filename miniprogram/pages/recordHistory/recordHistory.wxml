@@ -1,0 +1,80 @@
+<!-- pages/recordHistory/recordHistory.wxml -->
+<view class="container">
+  
+  <!-- 搜索区域 -->
+  <view class="search-area">
+    <input 
+      class="search-input" 
+      placeholder="搜索仪器ID或借用人" 
+      bindinput="handleSearchInput" 
+      value="{{searchId}}"
+    />
+    <button class="search-button" bindtap="startSearch" size="mini">搜索</button>
+  </view>
+
+  <!-- 记录列表 -->
+  <!-- 使用 scroll-view 确保在内容过多时可以滚动，并且支持触底加载 -->
+  <scroll-view 
+    class="record-list" 
+    scroll-y 
+    bindscrolltolower="onReachBottom"
+    wx:if="{{recordList.length > 0}}"
+  >
+    <block wx:for="{{recordList}}" wx:key="_id">
+      <!-- 关键修复点：通过 data-record="{{item}}" 传递完整的记录对象给 JS -->
+      <view 
+        class="record-item" 
+        bindtap="goToDetail" 
+        data-record="{{item}}"
+      >
+        <view class="item-header">
+          <text class="instrument-id">仪器编号: {{item.instrument_id}}</text>
+          <text class="borrower-name">{{item.borrower_name}}</text>
+        </view>
+        
+        <view class="item-content">
+          <view class="detail-line">
+            <text class="label">借用时间:</text>
+            <text class="value">{{item.borrow_time_format}}</text>
+          </view>
+          
+          <view class="detail-line">
+            <text class="label">归还状态:</text>
+            <text class="status {{item.is_returned ? 'status-returned' : 'status-borrowing'}}">
+              {{item.is_returned ? '已归还' : '借用中'}}
+            </text>
+          </view>
+          
+          <view class="detail-line" wx:if="{{item.is_returned}}">
+            <text class="label">归还时间:</text>
+            <text class="value">{{item.return_time_format}}</text>
+          </view>
+          
+          <view class="detail-line">
+            <text class="label">借用用途:</text>
+            <text class="value purpose">{{item.purpose}}</text>
+          </view>
+          
+        </view>
+        <view class="arrow-indicator">></view>
+      </view>
+    </block>
+
+    <!-- 列表加载状态提示 -->
+    <view class="loading-more">
+      <text wx:if="{{loading && recordList.length > 0}}">加载中...</text>
+      <text wx:elif="{{!hasMore}}">--- 没有更多记录了 ---</text>
+    </view>
+  </scroll-view>
+
+  <!-- 无记录提示 -->
+  <view class="no-records" wx:if="{{!loading && recordList.length === 0}}">
+    <text>暂无借用历史记录</text>
+  </view>
+
+  <!-- 初始加载中 -->
+  <view class="full-screen-loading" wx:if="{{loading && recordList.length === 0}}">
+    <text>正在加载历史记录...</text>
+  </view>
+  
+</view>

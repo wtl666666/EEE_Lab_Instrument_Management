@@ -1,0 +1,190 @@
+/* pages/instrumentList/instrumentList.wxss */
+.container {
+  padding: 0 30rpx 30rpx 30rpx;
+  background-color: #f7f7f7;
+  min-height: 100vh;
+}
+
+/* 顶部操作按钮 */
+.top-actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 30rpx 0;
+}
+.action-btn {
+  font-size: 28rpx;
+  padding: 15rpx 25rpx;
+  border-radius: 50rpx;
+  background-color: #fff;
+  color: #007bff;
+  border: 2rpx solid #007bff;
+  margin: 0;
+  line-height: 1.2;
+}
+.action-btn text {
+  margin-right: 10rpx;
+}
+.action-btn.primary {
+  background-color: #007bff;
+  color: #fff;
+}
+
+/* 搜索栏 */
+.search-bar {
+  display: flex;
+  background-color: #fff;
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+.search-input {
+  flex-grow: 1;
+  padding: 20rpx 30rpx;
+  font-size: 30rpx;
+}
+.placeholder {
+  color: #ccc;
+}
+.search-btn {
+  background-color: #007bff;
+  color: #fff;
+  padding: 0 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+}
+.search-btn text {
+  margin-right: 0;
+}
+
+/* Tab 筛选 */
+.tab-container {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 30rpx;
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 5rpx;
+}
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 15rpx 0;
+  font-size: 28rpx;
+  color: #666;
+  border-radius: 10rpx;
+  transition: all 0.3s;
+}
+.tab-item.active {
+  color: #fff;
+  background-color: #007bff;
+  font-weight: bold;
+}
+
+/* 仪器卡片列表 */
+.instrument-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.05);
+  border-left: 8rpx solid #007bff;
+  transition: transform 0.2s;
+}
+.instrument-card:active {
+  transform: scale(0.99);
+}
+
+.card-left {
+  flex-grow: 1;
+}
+.name {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 10rpx;
+}
+.details text {
+  font-size: 26rpx;
+  color: #999;
+  margin-right: 20rpx;
+}
+
+.card-right {
+  flex-shrink: 0;
+  text-align: right;
+}
+.status-tag {
+  font-size: 28rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 20rpx;
+  font-weight: bold;
+}
+.available {
+  background-color: #e6f7ff;
+  color: #1890ff; /* 蓝色 */
+}
+.borrowed {
+  background-color: #fff1f0;
+  color: #f5222d; /* 红色 */
+}
+
+/* 底部加载提示和空状态 */
+.tip-text {
+  text-align: center;
+  color: #999;
+  padding: 60rpx;
+  font-size: 28rpx;
+}
+.tip-text.empty-state {
+  font-weight: bold;
+}
+
+/* 加载更多提示 */
+.load-more-tip {
+  text-align: center;
+  padding: 20rpx 0;
+  color: #999;
+  font-size: 26rpx;
+}
+.loading-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.loading-icon {
+  width: 30rpx;
+  height: 30rpx;
+  border: 4rpx solid #f3f3f3;
+  border-top: 4rpx solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 15rpx;
+}
+.no-more {
+  padding: 10rpx 0;
+  color: #ccc;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 补充一个简单的 iconfont 示例，实际项目中需要引入完整的 iconfont 库 */
+.iconfont {
+    font-family: "iconfont" !important;
+    font-size: 16px;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+.icon-search:before { content: "\e65c"; }
+.icon-add:before { content: "\e62e"; }
+.icon-history:before { content: "\e63f"; } 
+/* 这里的 icon-search, icon-add, icon-history 只是示例，您需要根据您实际引入的字体库来确定正确的 content */

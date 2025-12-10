@@ -1,0 +1,347 @@
+<view class="container">
+<!-- 提示信息区域 -->
+<view wx:if="{{message}}" class="message {{messageType}}">
+{{message}}
+</view>
+
+<view wx:if="{{loading}}" class="loading-box">
+<text>正在加载...</text>
+</view>
+
+<view wx:elif="{{instrument}}" class="instrument-detail">
+<!-- 仪器基础信息 -->
+<view class="info-card">
+<view class="info-header">
+<text class="title">{{instrument.instrument_name}}</text>
+<text class="id">ID: {{instrumentId}}</text>
+</view>
+<view class="info-content">
+<view class="info-item">
+<text class="label">资产编号:</text>
+<text class="value">{{instrument.asset_number}}</text>
+</view>
+<view class="info-item">
+<text class="label">型号:</text>
+<text class="value">{{instrument.model}}</text>
+</view>
+<view class="info-item">
+<text class="label">存放地点:</text>
+<text class="value">{{instrument.location}}</text>
+</view>
+<view class="info-item">
+<text class="label">状态:</text>
+<!-- 状态显示，使用动态类名来区分颜色 -->
+<text class="status {{isBorrowed ? 'status-borrowed' : 'status-available'}}">
+{{isBorrowed ? '已被借用' : '可用'}}
+</text>
+</view>
+ <!-- === 新增：上次借用时间 (在 JS 中需预处理为 instrument.last_borrow_time_display) === -->
+ <view class="info-item">
+      <text class="label">上次借用时间:</text>
+      <text class="value">{{instrument.last_borrow_time_display || '无'}}</text>
+    </view>
+    
+    <!-- === 新增：上次归还时间 (在 JS 中需预处理为 instrument.last_return_time_display) === -->
+    <view class="info-item" wx:if="{{instrument.last_return_time_display}}">
+      <text class="label">上次归还时间:</text>
+      <text class="value">{{instrument.last_return_time_display}}</text>
+    </view>
+    
+  </view>
+</view>
+
+<!-- 借用/归还操作区 -->
+<view class="action-card">
+  <block wx:if="{{!isBorrowed}}">
+    <!-- 仪器可用，显示借用按钮 -->
+    <button class="action-button borrow-btn" bindtap="showBorrowForm">
+      借用仪器
+    </button>
+  </block>
+  <block wx:elif="{{isCurrentBorrower}}">
+    <!-- 仪器已被当前用户借用，显示归还按钮 -->
+    <button class="action-button return-btn" bindtap="showReturnForm">
+      归还仪器
+    </button>
+  </block>
+  <block wx:else>
+    <!-- 仪器已被他人借用，显示状态信息 -->
+    <view class="borrowed-status">
+      <text class="status-msg">已被 {{instrument.current_borrower_name}} 借用</text>
+      <text class="status-tip">如需使用，请等待归还。</text>
+    </view>
+  </block>
+</view>
+
+<!-- 最新记录信息 (历史展示) -->
+<view class="history-card">
+  <view class="card-header">
+    <text class="card-title">最新操作记录</text>
+  </view>
+  <block wx:if="{{lastRecord}}">
+    <view class="record-item">
+      <text class="record-label">操作人:</text>
+      <text class="record-value">{{lastRecord.borrower_name}}</text>
+    </view>
+    
+    <!-- === 借用时间：使用预处理的 display 字段 === -->
+    <view class="record-item">
+      <text class="record-label">借用时间:</text>
+      <text class="record-value">{{lastRecord.borrow_time_display}}</text>
+    </view>
+    
+    <!-- === 归还时间：使用预处理的 display 字段 === -->
+    <view class="record-item">
+      <text class="record-label">归还时间:</text>
+      <text class="record-value">
+        {{lastRecord.return_time_display || '尚未归还'}}
+      </text>
+    </view>
+    
+    <view class="record-item purpose-item">
+      <text class="record-label">用途:</text>
+      <text class="record-value">{{lastRecord.purpose || '无'}}</text>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="no-record">
+      <text>暂无借用记录。</text>
+    </view>
+  </block>
+</view>
+</view>
+
+<view wx:else class="error-box">
+<text>仪器信息加载失败。</text>
+</view>
+
+<!-- 借用模态框 -->
+
+<view wx:if="{{showBorrowModal}}" class="modal-mask" bindtap="hideBorrowForm">
+<view class="modal-content" catchtap="stopBubble">
+<text class="modal-title">借用仪器: {{instrument.instrument_name}}</text>
+<view class="input-group">
+<label>借用人姓名</label>
+<input type="text" placeholder="请输入您的姓名" value="{{borrowForm.borrowerName}}" data-field="borrowerName" bindinput="handleInputChange" />
+</view>
+<view class="input-group">
+<label>借用用途</label>
+<textarea placeholder="请输入简要用途说明" value="{{borrowForm.purpose}}" data-field="purpose" bindinput="handleInputChange" auto-height />
+</view>
+<view class="modal-buttons">
+<button class="cancel-btn" bindtap="hideBorrowForm">取消</button>
+<button class="confirm-btn" bindtap="confirmBorrow">确认借用</button>
+</view>
+</view>
+</view>
+
+<!-- 归还模态框 -->
+
+<view wx:if="{{showReturnModal}}" class="modal-mask" bindtap="hideReturnForm">
+<view class="modal-content" catchtap="stopBubble">
+<text class="modal-title">确认归还</text>
+<text class="modal-text">您确定要归还仪器【{{instrument.instrument_name}}】吗？</text>
+<view class="modal-buttons">
+<button class="cancel-btn" bindtap="hideReturnForm">取消</button>
+<button class="confirm-btn" bindtap="confirmReturn">确认归还</button>
+</view>
+</view>
+</view>
+</view>
+
+<style>
+/* 样式部分保持不变，以便与您已有的样式兼容 */
+.container {
+padding: 20rpx;
+background-color: #f4f5f7;
+min-height: 100vh;
+}
+.info-card, .action-card, .history-card {
+background-color: #ffffff;
+padding: 30rpx;
+border-radius: 12rpx;
+margin-bottom: 30rpx;
+box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+.info-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 20rpx;
+border-bottom: 1px solid #eee;
+padding-bottom: 15rpx;
+}
+.title {
+font-size: 40rpx;
+font-weight: bold;
+color: #333;
+}
+.id {
+font-size: 24rpx;
+color: #999;
+}
+.info-item, .record-item {
+display: flex;
+justify-content: space-between;
+padding: 10rpx 0;
+border-bottom: 1px dashed #f0f0f0;
+}
+.info-item:last-child {
+border-bottom: none;
+}
+.label, .record-label {
+font-size: 28rpx;
+color: #777;
+flex-shrink: 0;
+margin-right: 20rpx;
+}
+.value, .record-value {
+font-size: 28rpx;
+font-weight: 500;
+color: #333;
+text-align: right;
+max-width: 70%;
+word-break: break-all;
+}
+
+/* 状态样式 */
+.status {
+font-weight: bold;
+padding: 4rpx 12rpx;
+border-radius: 8rpx;
+font-size: 28rpx;
+}
+.status-available {
+color: #10b981;
+background-color: #d1fae5;
+}
+.status-borrowed {
+color: #ef4444;
+background-color: #fee2e2;
+}
+
+/* 按钮样式 */
+.action-button {
+width: 100%;
+height: 90rpx;
+line-height: 90rpx;
+border-radius: 45rpx;
+font-size: 34rpx;
+font-weight: 500;
+margin: 10rpx 0;
+transition: all 0.2s ease;
+}
+.borrow-btn {
+background-color: #3b82f6;
+color: white;
+}
+.return-btn {
+background-color: #10b981;
+color: white;
+}
+.borrowed-status {
+text-align: center;
+padding: 20rpx;
+border-radius: 12rpx;
+background-color: #ffeccf;
+}
+.status-msg {
+font-weight: bold;
+color: #a0522d;
+display: block;
+font-size: 30rpx;
+}
+.status-tip {
+font-size: 26rpx;
+color: #888;
+display: block;
+margin-top: 5rpx;
+}
+
+/* 历史记录样式 */
+.card-header {
+border-bottom: 1px solid #eee;
+padding-bottom: 10rpx;
+margin-bottom: 15rpx;
+}
+.card-title {
+font-size: 32rpx;
+font-weight: 600;
+color: #555;
+}
+.no-record {
+text-align: center;
+color: #999;
+font-size: 28rpx;
+padding: 10rpx 0;
+}
+
+/* 模态框样式 */
+.modal-mask {
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background: rgba(0, 0, 0, 0.6);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 1000;
+}
+.modal-content {
+width: 85%;
+background: #fff;
+border-radius: 16rpx;
+padding: 40rpx 30rpx;
+box-sizing: border-box;
+}
+.modal-title {
+font-size: 36rpx;
+font-weight: bold;
+text-align: center;
+margin-bottom: 30rpx;
+}
+.modal-text {
+font-size: 30rpx;
+color: #666;
+display: block;
+text-align: center;
+margin-bottom: 20rpx;
+}
+.input-group label {
+display: block;
+font-size: 28rpx;
+color: #555;
+margin-bottom: 10rpx;
+}
+.input-group input, .input-group textarea {
+width: 100%;
+box-sizing: border-box;
+border: 1px solid #ddd;
+padding: 20rpx;
+border-radius: 8rpx;
+margin-bottom: 20rpx;
+}
+.modal-buttons {
+display: flex;
+margin-top: 30rpx;
+}
+.cancel-btn, .confirm-btn {
+flex: 1;
+height: 80rpx;
+line-height: 80rpx;
+font-size: 30rpx;
+border-radius: 40rpx;
+}
+.cancel-btn {
+background: #f1f1f1;
+color: #666;
+margin-right: 15rpx;
+}
+.confirm-btn {
+background: #3b82f6;
+color: white;
+margin-left: 15rpx;
+}
+</style>
