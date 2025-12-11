@@ -1,41 +1,81 @@
 <!-- pages/index/index.wxml -->
 <view class="container">
-  <view class="header-banner">
-    <text class="title">实验室设备管理</text>
-    <text class="subtitle">让设备状态一目了然</text>
-  </view>
-
-  <view class="card-grid">
     
-    <!-- 核心功能：仪器列表 -->
-    <view class="nav-card" bindtap="goToInstrumentList">
-      <view class="icon-box list-color">
-        <!-- 列表图标 -->
-        <image src="https://placehold.co/60x60/87CEFA/FFFFFF?text=List" class="icon"></image>
-      </view>
-      <view class="card-name">仪器列表</view>
-      <view class="card-desc">查看所有设备信息及状态</view>
-    </view>
-    
-    <!-- 管理功能：添加仪器 (仅管理员可见) -->
-    <view wx:if="{{isAdmin}}" class="nav-card" bindtap="goToAddInstrument">
-      <view class="icon-box add-color">
-        <!-- 添加图标 -->
-        <image src="https://placehold.co/60x60/3CB371/FFFFFF?text=Add" class="icon"></image>
-      </view>
-      <view class="card-name">添加新设备</view>
-      <view class="card-desc">录入新设备的详细信息</view>
+    <!-- 顶部搜索栏和功能按钮 -->
+    <view class="header-bar">
+        <!-- 搜索输入框 -->
+        <input 
+            class="search-input" 
+            placeholder="搜索仪器名称/编号" 
+            value="{{searchKeyword}}"
+            bindinput="handleSearchInput" 
+            bindconfirm="handleSearch"
+            confirm-type="search"
+        />
+        
+        <!-- 历史记录按钮 -->
+        <button class="action-button history-button" bindtap="goToHistory">
+            历史记录
+        </button>
     </view>
 
-    <!-- 扩展功能：借用记录 -->
-    <view class="nav-card disabled-card" bindtap="goToRecords">
-      <view class="icon-box record-color">
-        <!-- 记录图标 -->
-        <image src="https://placehold.co/60x60/FFA07A/FFFFFF?text=Rec" class="icon"></image>
-      </view>
-      <view class="card-name">借用记录</view>
-      <view class="card-desc">查询历史借出与归还记录</view>
+    <!-- Tab 切换区域 -->
+    <view class="tab-container">
+        <block wx:for="{{tabList}}" wx:key="id">
+            <view 
+                class="tab-item {{activeTab === item.id ? 'active' : ''}}" 
+                data-id="{{item.id}}" 
+                bindtap="handleTabChange"
+            >
+                {{item.name}}
+            </view>
+        </block>
     </view>
 
-  </view>
+    <!-- 仪器列表 -->
+    <scroll-view 
+        scroll-y 
+        class="instrument-list" 
+        bindscrolltolower="onReachBottom"
+    >
+        <block wx:if="{{instruments.length > 0}}">
+            <view 
+                class="instrument-card" 
+                wx:for="{{instruments}}" 
+                wx:key="_id" 
+                data-id="{{item._id}}" 
+                bindtap="goToDetail"
+            >
+                <view class="card-left">
+                    <text class="instrument-name">{{item.name}}</text>
+                    <text class="instrument-id">编号: {{item.instrument_id}}</text>
+                </view>
+                <view class="card-right">
+                    <text class="status-badge {{item.is_borrowed ? 'borrowed' : 'available'}}">
+                        {{item.is_borrowed ? '借出中' : '可用'}}
+                    </text>
+                    <text class="detail-arrow">></text>
+                </view>
+            </view>
+        </block>
+        <view class="empty-state" wx:else>
+            <block wx:if="{{loading}}">
+                <text>加载中...</text>
+            </block>
+            <block wx:else>
+                <text>暂无仪器数据。</text>
+            </block>
+        </view>
+
+        <!-- 加载更多提示 -->
+        <view class="load-more-tip">
+            <block wx:if="{{loading && instruments.length > 0}}">
+                正在加载...
+            </block>
+            <block wx:elif="{{!hasMore && instruments.length > 0}}">
+                已加载全部数据
+            </block>
+        </view>
+    </scroll-view>
+
 </view>

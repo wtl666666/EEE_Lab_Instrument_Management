@@ -58,19 +58,22 @@
 
 .item-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column; /* 垂直堆叠 */
+  align-items: flex-start; /* 文本左对齐 */
   margin-bottom: 15rpx;
   padding-bottom: 10rpx;
   border-bottom: 1rpx solid #eee;
 }
 
-.instrument-id {
-  font-size: 32rpx;
+/* 仪器名称：主标题样式 */
+.instrument-name-main {
+  font-size: 34rpx;
   font-weight: bold;
-  color: #333;
+  color: #1a1a1a;
+  margin-bottom: 5rpx; /* 与下一行借用人信息拉开距离 */
 }
 
+/* 借用人：副标题样式，新行 */
 .borrower-name {
   font-size: 28rpx;
   color: #666;

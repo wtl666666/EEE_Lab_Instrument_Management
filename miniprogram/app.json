@@ -1,8 +1,8 @@
 {
   "pages": [
+    "pages/index/index",
     "pages/instrumentList/instrumentList",
     "pages/instrumentDetail/instrumentDetail",
-    "pages/index/index",
     "pages/logs/logs",  
      "pages/recordHistory/recordHistory",
     "pages/records/records",

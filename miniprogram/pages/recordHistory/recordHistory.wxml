@@ -5,7 +5,7 @@
   <view class="search-area">
     <input 
       class="search-input" 
-      placeholder="搜索仪器ID或借用人" 
+      placeholder="搜索仪器名称、ID或借用人" 
       bindinput="handleSearchInput" 
       value="{{searchId}}"
     />
@@ -13,7 +13,6 @@
   </view>
 
   <!-- 记录列表 -->
-  <!-- 使用 scroll-view 确保在内容过多时可以滚动，并且支持触底加载 -->
   <scroll-view 
     class="record-list" 
     scroll-y 
@@ -21,18 +20,26 @@
     wx:if="{{recordList.length > 0}}"
   >
     <block wx:for="{{recordList}}" wx:key="_id">
-      <!-- 关键修复点：通过 data-record="{{item}}" 传递完整的记录对象给 JS -->
       <view 
         class="record-item" 
         bindtap="goToDetail" 
         data-record="{{item}}"
       >
+        <!-- 头部：仪器名称（主标题）和借用人（副标题，新行） -->
         <view class="item-header">
-          <text class="instrument-id">仪器编号: {{item.instrument_id}}</text>
-          <text class="borrower-name">{{item.borrower_name}}</text>
+          <!-- 仪器名称 (主标题，显示 instrument_display_name) -->
+          <text class="instrument-name-main">{{item.instrument_display_name}}</text>
+          <!-- 借用人 (副标题，新行) -->
+          <text class="borrower-name">借用人: {{item.borrower_name}}</text>
         </view>
         
+        <!-- 内容区：详细信息，利用 label 固定宽度对齐 -->
         <view class="item-content">
+          <view class="detail-line">
+            <text class="label">仪器编号:</text>
+            <text class="value">{{item.instrument_id}}</text>
+          </view>
+        
           <view class="detail-line">
             <text class="label">借用时间:</text>
             <text class="value">{{item.borrow_time_format}}</text>

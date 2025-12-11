@@ -64,4 +64,4 @@
             <text>暂无{{activeTab === 'borrowed' ? '借出中' : '历史'}}记录。</text>
         </view>
     </scroll-view>
-</view>
+</view>\
