@@ -7,40 +7,100 @@ const AVAILABLE_STATUS_STRING = 'available';
 
 Page({
     data: {
-        // 当前选中的 Tab ID
+        // 状态Tab管理
         activeTab: 'all', 
-        // 核心：使用状态进行分类的 Tab 列表
         tabList: [
             { id: 'all', name: '全部仪器' },
             { id: 'available', name: '可用' },
             { id: 'borrowed', name: '借出' }
         ],
+        
+        // 分类Tab管理
+        categories: [], // 存储所有分类
+        activeCategory: 'all', // 当前选中的分类 ID ('all' 或实际的 _id)
+        
+        // 仪器列表和分页
         instruments: [],
         loading: true,
         searchKeyword: '',
-        page: 0, // Current page number for pagination
+        page: 0, 
         pageSize: 10,
         hasMore: true,
     },
 
     onLoad: function() {
-        // Initial load using the default 'all' tab
-        this.loadInstruments(this.data.activeTab, true);
+        // 1. 首次加载分类数据
+        this.loadCategories(true);
+        // 2. 首次加载仪器列表
+        this.loadInstruments(true);
+    },
+    
+    // 【关键新增】监听页面显示，用于从新增页面返回时刷新分类
+    onShow: function() {
+        // 每次页面显示时，重新加载分类，如果分类数量有变化，会自动触发列表刷新
+        this.loadCategories(false); 
+    },
+    
+    // 【修改】加载分类数据：添加了数据对比逻辑
+    loadCategories: async function(isInitialLoad = false) {
+        try {
+            const res = await db.collection('categories').get();
+            const categoryList = [{ _id: 'all', name: '所有分类' }].concat(res.data);
+            
+            // 比较现有列表和新列表的长度，如果不同，则说明数据已更新
+            // 注意：如果只是分类的名称改变，但数量没变，这里不会刷新，但对于新增分类足够了
+            const categoriesChanged = categoryList.length !== this.data.categories.length;
+
+            if (isInitialLoad || categoriesChanged) {
+                this.setData({
+                    categories: categoryList,
+                    // 如果分类改变，且当前选中的分类ID已不存在，则重置为'all'
+                    activeCategory: (categoriesChanged && categoryList.findIndex(c => c._id === this.data.activeCategory) === -1) 
+                        ? 'all' : this.data.activeCategory 
+                });
+                
+                // 如果分类数据发生变化，且不是初始加载，我们需要重置列表并重新加载仪器
+                if (categoriesChanged && !isInitialLoad) {
+                    this.resetListAndLoad();
+                }
+            }
+
+        } catch (e) {
+            console.error('加载分类失败', e);
+            wx.showToast({ title: '加载分类失败', icon: 'error' });
+        }
     },
 
-    // Handle tab change
+    /**
+     * 重置列表数据和分页状态，并重新加载
+     * @param {string} newStatusTab - 新的状态 Tab ID (可选)
+     * @param {string} newCategory - 新的分类 ID (可选)
+     */
+    resetListAndLoad: function(newStatusTab, newCategory) {
+        this.setData({
+            activeTab: newStatusTab !== undefined ? newStatusTab : this.data.activeTab,
+            activeCategory: newCategory !== undefined ? newCategory : this.data.activeCategory,
+            instruments: [], // 清空旧数据
+            page: 0, // 重置页码
+            hasMore: true,
+            loading: true,
+        });
+        this.loadInstruments(true);
+    },
+
+    // Handle status tab change (状态分类)
     handleTabChange: function(e) {
         const newTab = e.currentTarget.dataset.id;
         if (newTab !== this.data.activeTab) {
-            this.setData({
-                activeTab: newTab,
-                instruments: [], // Clear old data
-                page: 0,
-                hasMore: true,
-                loading: true,
-            });
-            // Reload instruments based on the new tab, resetting the list
-            this.loadInstruments(newTab, true);
+            this.resetListAndLoad(newTab); 
+        }
+    },
+    
+    // Handle category tab change (分类)
+    handleCategoryChange: function(e) {
+        const newCategory = e.currentTarget.dataset.id;
+        if (newCategory !== this.data.activeCategory) {
+            this.resetListAndLoad(undefined, newCategory); 
         }
     },
 
@@ -53,70 +113,63 @@ Page({
 
     // Perform search (reloads the list with search criteria)
     handleSearch: function() {
-        this.setData({
-            instruments: [],
-            page: 0,
-            hasMore: true,
-            loading: true,
-        });
-        this.loadInstruments(this.data.activeTab, true);
+        this.resetListAndLoad();
     },
 
     // Core function to load instruments
-    loadInstruments: async function(tab, isRefresh = false) {
+    loadInstruments: async function(isRefresh = false) {
+        // 如果没有更多数据且不是刷新操作，则返回
         if (!this.data.hasMore && !isRefresh) return;
 
         this.setData({ loading: true });
 
-        // Build the query condition based on the active tab
+        const tab = this.data.activeTab;
+        const categoryId = this.data.activeCategory;
+        const keyword = this.data.searchKeyword.trim();
+        const currentPage = isRefresh ? 0 : this.data.page;
+
+        // 1. 构建查询条件 (Status + Category Filter)
         let whereCondition = {};
-        let logCondition = '查询所有仪器';
         
-        // 1. Filter by Status (使用 status 字符串字段进行过滤)
+        // Status Filter
         if (tab === 'available') {
             whereCondition.status = AVAILABLE_STATUS_STRING;
-            logCondition = '查询可用仪器';
         } else if (tab === 'borrowed') {
-            // 使用 _.neq() 查找所有状态不为 'available' 的仪器（即借出）
             whereCondition.status = _.neq(AVAILABLE_STATUS_STRING);
-            logCondition = '查询已借出仪器';
         }
         
-        // 2. Filter by Search Keyword (If present)
-        const keyword = this.data.searchKeyword.trim();
-        const currentPage = this.data.page;
+        // Category Filter
+        if (categoryId && categoryId !== 'all') {
+            whereCondition.category_id = categoryId;
+        }
         
-        console.log(`[Query] 当前Tab: ${tab}. 实际查询条件: ${logCondition}. 关键词: ${keyword}`);
-        console.log('[Query Debug] 实际发送给 where() 的条件对象:', JSON.stringify(whereCondition));
-
-
         try {
-            let collectionRef = db.collection('instruments');
-            
-            let query = collectionRef.where(whereCondition)
-                .orderBy('instrument_id', 'asc') // Order by instrument_id 
+            let query = db.collection('instruments').where(whereCondition)
+                .orderBy('instrument_id', 'asc') // 保证分页顺序稳定
                 .skip(currentPage * this.data.pageSize)
                 .limit(this.data.pageSize);
             
-            // Execute the query
             const res = await query.get();
             let newInstruments = res.data;
 
-            // Simple client-side search filtering (only runs if keyword is present)
+            // 2. 客户端搜索过滤 
             if (keyword) {
-                 newInstruments = newInstruments.filter(item => 
-                    (item.name && item.name.includes(keyword)) ||
-                    (item.instrument_id && item.instrument_id.includes(keyword))
-                 );
+                const lowerKeyword = keyword.toLowerCase();
+                newInstruments = newInstruments.filter(item => 
+                    (item.name && item.name.toLowerCase().includes(lowerKeyword)) ||
+                    (item.instrument_id && item.instrument_id.toLowerCase().includes(lowerKeyword))
+                );
             }
             
             const totalInstruments = isRefresh ? newInstruments : this.data.instruments.concat(newInstruments);
 
-            // 3. 映射 WXML 所需的 is_borrowed 字段 (用于状态颜色显示)
+            // 3. 映射 WXML 所需的 is_borrowed 和 statusText 字段
             const finalInstruments = totalInstruments.map(item => ({
                 ...item,
-                // 保持状态判断不变
-                is_borrowed: item.status !== AVAILABLE_STATUS_STRING 
+                is_borrowed: item.status !== AVAILABLE_STATUS_STRING,
+                statusText: item.status === AVAILABLE_STATUS_STRING ? '可用' : '借出中',
+                // 确保有 category_name
+                category_name: item.category_name || this.data.categories.find(c => c._id === item.category_id)?.name || '未知分类'
             }));
 
 
@@ -124,7 +177,7 @@ Page({
                 instruments: finalInstruments,
                 loading: false,
                 page: currentPage + 1,
-                hasMore: newInstruments.length === this.data.pageSize
+                hasMore: res.data.length === this.data.pageSize
             });
 
         } catch (e) {
@@ -134,17 +187,24 @@ Page({
         }
     },
     
-    // **已修正：跳转到历史记录页面 (使用 recordHistory)**
+    // 跳转到历史记录页面 
     goToHistory: function() {
         wx.navigateTo({
             url: '/pages/recordHistory/recordHistory' 
+        });
+    },
+    
+    // 【新增仪器】跳转入口
+    goToAddInstrument: function() {
+        wx.navigateTo({
+            url: '/pages/addInstrument/addInstrument'
         });
     },
 
     // Handle scrolling to the bottom to load more
     onReachBottom: function() {
         if (this.data.hasMore && !this.data.loading) {
-            this.loadInstruments(this.data.activeTab, false);
+            this.loadInstruments(false); 
         }
     },
 
@@ -155,8 +215,9 @@ Page({
             page: 0,
             hasMore: true
         });
-        this.loadInstruments(this.data.activeTab, true).then(() => {
-            wx.stopPullDownRefresh(); // Stop the refresh animation
+        // Pass true for refresh
+        this.loadInstruments(true).then(() => { 
+            wx.stopPullDownRefresh(); 
         });
     },
 

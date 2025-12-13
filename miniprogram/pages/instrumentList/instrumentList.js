@@ -1,174 +1,171 @@
 // pages/instrumentList/instrumentList.js
-const db = wx.cloud.database();
-const _ = db.command;
 
-// 分页配置
-const PAGE_SIZE = 10; 
+const db = wx.cloud.database()
+const _ = db.command
+
+const PAGE_SIZE = 10 // 每页加载记录数
 
 Page({
-  data: {
-    instrumentList: [],
-    loading: true,
-    activeTab: 'all', // all, available, borrowed
-    searchKeyword: '',
-    skip: 0, // 当前已跳过的数据条数 (用于分页)
-    hasMore: true, // 是否还有更多数据
-    statusMap: {
-      'all': '全部',
-      'available': '可用',
-      'borrowed': '借出'
-    }
-  },
+  data: {
+    instrumentList: [],
+    categories: ['所有分类'], // 分类列表，默认包含“所有分类”
+    selectedCategory: '所有分类', // 当前选中的分类
+    loading: false, 
+    hasMore: true, 
+    skipCount: 0, 
+    searchQuery: ''
+  },
 
-  onLoad: function() {
-    this.loadInstruments(true);
-  },
-
-  // --------------------------------------------------
-  // UI 事件处理
-  // --------------------------------------------------
-
-  // 处理搜索框输入
-  handleSearchInput: function(e) {
-    this.setData({
-      searchKeyword: e.detail.value.trim()
-    });
-  },
-
-  // 执行搜索
-  handleSearch: function() {
-    this.loadInstruments(true); // 重新加载并重置分页
-  },
-
-  // 切换 Tab
-  handleTabChange: function(e) {
-    const activeTab = e.currentTarget.dataset.tab;
-    this.setData({ activeTab }, () => {
-      this.loadInstruments(true); // 重新加载并重置分页
-    });
-  },
-
-  // 跳转到仪器详情页
-  goToDetail: function(e) {
-    // 严格检查：确保获取到有效的 ID (Document _id)
-    const id = e.currentTarget.dataset.id;
-    
-    // *** 关键修复与日志：在跳转前检查 ID ***
-    if (!id || typeof id !== 'string' || id.trim().length === 0) {
-        console.error('[Navigation Error] 列表页跳转失败：ID无效或缺失。ID值:', id);
-        wx.showToast({ title: '仪器ID缺失', icon: 'error' });
-        return; 
+  // 页面显示时，检查是否需要刷新（从添加页返回时触发）
+  onShow: function() {
+    // 检查是否需要刷新列表（从添加页返回时设置的标记）
+    if (wx.getStorageSync('refreshInstrumentList')) {
+      this.loadCategories(); // 刷新分类和列表
+      wx.removeStorageSync('refreshInstrumentList');
     }
-    console.log('[Navigation Trace] 列表页正在跳转，传递 ID:', id);
+  },
 
-    wx.navigateTo({
-      // 我们传递的是 Document _id，instrumentDetail.js 会在 onLoad 中通过 options.id 接收
-      url: `/pages/instrumentDetail/instrumentDetail?id=${id}`
-    });
-  },
+  onLoad: function() {
+    this.loadCategories();
+  },
 
-  // 跳转到添加仪器页 (假设只有管理员可见和操作)
-  goToAddInstrument: function() {
-    wx.navigateTo({
-      url: '/pages/addInstrument/addInstrument'
-    });
-  },
-  
-  // 跳转到查看历史记录页 (假设只有管理员可见和操作)
-  goToRecords: function() {
-    wx.navigateTo({
-      url: '/pages/records/records'
-    });
-  },
-  
-  // --------------------------------------------------
-  // 数据加载与分页
-  // --------------------------------------------------
+  // 异步加载所有分类
+  loadCategories: async function() {
+    try {
+      // 从 categories 集合获取所有分类名称
+      const res = await db.collection('categories').orderBy('name', 'asc').get();
+      const categoryNames = res.data.map(item => item.name);
+      
+      this.setData({
+        categories: ['所有分类'].concat(categoryNames)
+      }, () => {
+        // 分类加载完成后，开始加载仪器列表
+        this.loadInstruments(true); 
+      });
+    } catch (e) {
+      console.error('加载分类失败', e);
+      wx.showToast({ title: '加载分类失败', icon: 'error' });
+      this.loadInstruments(true); // 即使分类失败，也要尝试加载仪器
+    }
+  },
 
-  /**
-   * 加载仪器数据
-   * @param {boolean} reset 是否重置分页 (用于搜索或切换tab时)
-   */
-  loadInstruments: function(reset = false) {
-    if (reset) {
-      this.setData({ 
-        instrumentList: [], 
-        skip: 0, 
-        hasMore: true,
-        loading: true // 显示加载中
-      });
-    } else if (!this.data.hasMore) {
-      // 没有更多数据时，直接返回
-      return; 
-    }
+  // 切换分类
+  selectCategory: function(e) {
+    const category = e.currentTarget.dataset.category;
+    if (this.data.selectedCategory === category) return; // 避免重复点击
 
-    const { activeTab, searchKeyword, skip } = this.data;
-    let collection = db.collection('instruments');
-    let query = {};
-    
-    // 1. 设置 Tab 筛选条件
-    if (activeTab === 'available') {
-      query.status = '可用';
-    } else if (activeTab === 'borrowed') {
-      query.status = _.neq('可用'); // 非“可用”即为借出
-    }
-    
-    // 2. 增加搜索条件
-    if (searchKeyword) {
-        // 使用正则查询实现模糊搜索 (名称或编号)
-        // 注意：小程序端正则查询可能性能不高，但为了实现搜索功能暂时采用
-        const regex = new RegExp(searchKeyword, 'i'); // i 忽略大小写
-        query = _.or([
-          { name: regex },
-          { instrument_id: regex }
-        ]);
-        // 如果同时有 Tab 筛选，需要合并查询
-        if (activeTab !== 'all') {
-            const statusCondition = activeTab === 'available' ? { status: '可用' } : { status: _.neq('可用') };
-            query = _.and([query, statusCondition]);
-        }
-    }
-    
-    // 设置加载状态
-    this.setData({ loading: true });
+    this.setData({
+      selectedCategory: category,
+      instrumentList: [],
+      skipCount: 0,
+      hasMore: true,
+      loading: false
+    }, () => {
+      this.loadInstruments(true); // 重新加载数据
+    });
+  },
 
-    collection
-      .where(query)
-      .orderBy('instrument_id', 'asc') // 保持按编号排序
-      .skip(skip)
-      .limit(PAGE_SIZE)
-      .get()
-      .then(res => {
-        const newInstruments = res.data;
-        const currentList = reset ? [] : this.data.instrumentList;
-        const totalList = currentList.concat(newInstruments);
-        
-        // 判断是否还有更多数据
-        const hasMore = newInstruments.length === PAGE_SIZE;
+  // 处理搜索输入
+  handleSearchInput: function(e) {
+    this.setData({ searchQuery: e.detail.value });
+  },
 
-        this.setData({
-          instrumentList: totalList,
-          skip: totalList.length, // 更新跳过条数
-          hasMore: hasMore,
-          loading: false
-        });
-        
-        // 建议：如果 searchKeyword 存在，云开发控制台会提示建立 'instrument_id' 和 'status' 的组合索引
-        // 建议管理员在云开发控制台手动创建索引：
-        // 索引 1: { "instrument_id": "asc" } 
-        // 索引 2: { "status": "asc", "instrument_id": "asc" }
-      })
-      .catch(err => {
-        console.error('加载仪器列表失败', err);
-        wx.showToast({ title: '加载失败', icon: 'error' });
-        this.setData({ loading: false, hasMore: false });
-      });
-  },
+  // 触发搜索
+  startSearch: function() {
+    this.setData({
+      instrumentList: [],
+      skipCount: 0,
+      hasMore: true,
+      loading: false
+    }, () => {
+      this.loadInstruments(true);
+    });
+  },
 
-  // 监听页面滚动到底部，加载下一页
-  onReachBottom: function() {
-    if (this.data.hasMore && !this.data.loading) {
-      this.loadInstruments(false);
-    }
-  }
+  // 核心数据加载逻辑
+  loadInstruments: async function(isRefresh = false) {
+    if (!this.data.hasMore && !isRefresh) return;
+    if (this.data.loading) return;
+
+    this.setData({ loading: true });
+
+    const { selectedCategory, searchQuery, skipCount } = this.data;
+    let queryCondition = {};
+
+    // 1. 添加分类筛选条件
+    if (selectedCategory !== '所有分类') {
+      queryCondition.category = selectedCategory;
+    }
+
+    // 2. 添加搜索条件（模糊查询）
+    if (searchQuery) {
+      const searchRegExp = db.RegExp({
+        regexp: searchQuery,
+        options: 'i', // 忽略大小写
+      });
+
+      // 使用 _.and 来组合分类和搜索条件
+      // 注意：如果 queryCondition 初始有值（即选中了分类），则与 _.or 组合
+      const searchOrCondition = _.or([
+        { instrument_id: searchRegExp }, // 匹配编号
+        { name: searchRegExp }, // 匹配名称
+        { location: searchRegExp } // 匹配位置
+      ]);
+      
+      if (Object.keys(queryCondition).length > 0) {
+          // 有分类条件 + 搜索条件
+          queryCondition = _.and([
+            queryCondition, 
+            searchOrCondition
+          ]);
+      } else {
+          // 无分类条件，只有搜索条件
+          queryCondition = searchOrCondition;
+      }
+    }
+
+    try {
+      const res = await db.collection('instruments')
+        .where(queryCondition)
+        .orderBy('name', 'asc')
+        .skip(skipCount)
+        .limit(PAGE_SIZE)
+        .get();
+
+      const newInstruments = res.data;
+      const totalList = isRefresh ? newInstruments : this.data.instrumentList.concat(newInstruments);
+
+      this.setData({
+        instrumentList: totalList,
+        skipCount: totalList.length,
+        hasMore: newInstruments.length === PAGE_SIZE,
+        loading: false
+      });
+
+    } catch (err) {
+      console.error('加载仪器列表失败', err);
+      this.setData({ loading: false });
+      wx.showToast({ title: '加载失败', icon: 'error' });
+    }
+  },
+
+  // 跳转到详情页
+  goToDetail: function(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({
+      url: `/pages/instrumentDetail/instrumentDetail?instrument_id=${id}`
+    });
+  },
+
+  // 页面触底事件，用于加载更多
+  onReachBottom: function() {
+    this.loadInstruments(false);
+  },
+
+  // 跳转到添加页面 (使用用户提供的路径)
+  goToAdd: function() {
+    wx.navigateTo({
+      url: '/pages/addInstrument/addInstrument'
+    });
+  }
 });

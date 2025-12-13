@@ -1,115 +1,153 @@
 <!-- pages/addInstrument/addInstrument.wxml -->
+
 <view class="container">
-  <view class="form-card">
-    <view class="form-title">录入新仪器信息</view>
+<view class="form-card">
+<view class="form-title">新增仪器信息</view>
 
     <!-- 仪器名称 (必填) -->
-    <view class="form-item required">
-      <text class="label">名称</text>
-      <input 
-        class="input-field" 
-        placeholder="请输入仪器全称" 
-        data-field="name" 
-        bindinput="handleInput" 
-        value="{{instrumentData.name}}"
-      />
+    <view class="form-item">
+        <text class="label required">仪器名称</text>
+        <input 
+            class="input" 
+            placeholder="请输入仪器名称" 
+            data-field="name" 
+            bindinput="handleInput"
+        />
     </view>
 
     <!-- 仪器编号 (必填) -->
-    <view class="form-item required">
-      <text class="label">编号</text>
-      <input 
-        class="input-field" 
-        placeholder="请输入唯一仪器编号 (如：EQP001)" 
-        data-field="instrument_id" 
-        bindinput="handleInput" 
-        value="{{instrumentData.instrument_id}}"
-      />
+    <view class="form-item">
+        <text class="label required">仪器编号</text>
+        <input 
+            class="input" 
+            placeholder="请输入唯一的仪器编号" 
+            data-field="instrument_id" 
+            bindinput="handleInput"
+        />
     </view>
 
-    <!-- 型号规格 -->
-    <view class="form-item">
-      <text class="label">型号</text>
-      <input 
-        class="input-field" 
-        placeholder="请输入型号规格" 
-        data-field="model" 
-        bindinput="handleInput" 
-        value="{{instrumentData.model}}"
-      />
-    </view>
-
-    <!-- 分类 (使用 Picker) -->
-    <view class="form-item">
-      <text class="label">分类</text>
-      <picker 
-        mode="selector" 
-        range="{{categories}}" 
-        bindchange="handleCategoryChange"
-      >
-        <view class="picker-value {{instrumentData.category ? 'selected' : ''}}">
-          {{instrumentData.category || '请选择仪器分类'}}
+    <!-- 所属分类 (必填, 选择器 + 新增按钮) -->
+    <view class="form-item picker-item">
+        <text class="label required">所属分类</text>
+        <view class="picker-group">
+            <picker 
+                mode="selector" 
+                range="{{categories}}" 
+                range-key="name" 
+                bindchange="handleCategoryChange"
+                value="{{categoryIndex}}"
+                disabled="{{categories.length === 0 && !showNewCategoryInput}}"
+            >
+                <view class="picker-value">
+                    <block wx:if="{{categoryIndex !== -1}}">
+                        {{categories[categoryIndex].name}}
+                    </block>
+                    <block wx:else>
+                        {{categories.length === 0 ? '暂无分类，请创建' : '请选择仪器分类'}}
+                    </block>
+                </view>
+            </picker>
+             <!-- 新增分类按钮 -->
+            <button 
+                class="add-category-btn" 
+                bindtap="toggleNewCategoryInput"
+                wx:if="{{!showNewCategoryInput}}"
+            >
+                + 新增
+            </button>
         </view>
-      </picker>
-      <text class="arrow-icon">></text>
+    </view>
+
+    <!-- 【新增分类输入区域】 (条件渲染) -->
+    <view class="new-category-box" wx:if="{{showNewCategoryInput}}">
+        <view class="new-category-input-group">
+            <input 
+                class="new-category-input" 
+                placeholder="输入新分类名称" 
+                value="{{newCategoryName}}"
+                bindinput="handleNewCategoryNameInput"
+            />
+            <button 
+                class="new-category-confirm-btn" 
+                bindtap="createNewCategory"
+                disabled="{{!newCategoryName || loading}}"
+            >
+                {{loading ? '保存中' : '保存'}}
+            </button>
+        </view>
+        <view class="cancel-text" bindtap="toggleNewCategoryInput">取消创建</view>
     </view>
     
-    <!-- 存放位置 -->
+    <!-- 制造商 -->
     <view class="form-item">
-      <text class="label">位置</text>
-      <input 
-        class="input-field" 
-        placeholder="请输入存放实验室/房间号" 
-        data-field="location" 
-        bindinput="handleInput" 
-        value="{{instrumentData.location}}"
-      />
+        <text class="label">制造商</text>
+        <input 
+            class="input" 
+            placeholder="请输入制造商名称" 
+            data-field="manufacturer" 
+            bindinput="handleInput"
+        />
     </view>
 
-    <!-- 负责人 -->
+    <!-- 购买日期 -->
+    <view class="form-item picker-item">
+        <text class="label">购买日期</text>
+        <picker 
+            mode="date" 
+            value="{{instrumentData.purchase_date}}" 
+            bindchange="handleDateChange"
+        >
+            <view class="picker-value">
+                {{instrumentData.purchase_date}}
+                <text class="arrow">></text>
+            </view>
+        </picker>
+    </view>
+    
+    <!-- 当前状态 (选择器) -->
+    <view class="form-item picker-item">
+        <text class="label">当前状态</text>
+        <picker 
+            mode="selector" 
+            range="{{statusOptions}}" 
+            range-key="name" 
+            bindchange="handleStatusChange"
+            value="{{statusIndex}}"
+        >
+            <view class="picker-value">
+                {{statusOptions[statusIndex].name}}
+                <text class="arrow">></text>
+            </view>
+        </picker>
+    </view>
+
+    <!-- 存放位置 -->
     <view class="form-item">
-      <text class="label">负责人</text>
-      <input 
-        class="input-field" 
-        placeholder="请输入仪器负责人姓名" 
-        data-field="principal" 
-        bindinput="handleInput" 
-        value="{{instrumentData.principal}}"
-      />
+        <text class="label">存放位置</text>
+        <input 
+            class="input" 
+            placeholder="例如: 实验室A, 101室" 
+            data-field="location" 
+            bindinput="handleInput"
+        />
     </view>
 
     <!-- 备注 -->
     <view class="form-item textarea-item">
-      <text class="label">备注</text>
-      <textarea 
-        placeholder="请输入设备相关重要说明（如采购日期、维护信息等）" 
-        data-field="notes" 
-        bindinput="handleInput" 
-        value="{{instrumentData.notes}}"
-        maxlength="200"
-      />
+        <text class="label">备注</text>
+        <textarea 
+            class="textarea" 
+            placeholder="请输入其他备注信息" 
+            data-field="remark" 
+            bindinput="handleInput"
+        ></textarea>
     </view>
-    
-    <view class="required-note">
-        <text class="required-star">*</text> 为必填项
-    </view>
+</view>
 
-    <!-- 提交按钮 -->
-    <button 
-      class="submit-btn" 
-      bindtap="submitForm" 
-      disabled="{{isSubmitting}}"
-    >
-      {{isSubmitting ? '提交中...' : '确认添加'}}
-    </button>
-    
-    <button 
-      class="reset-btn" 
-      bindtap="resetForm" 
-      disabled="{{isSubmitting}}"
-    >
-      清空表单
-    </button>
-    
-  </view>
+<!-- 提交按钮 -->
+<button class="submit-button" bindtap="handleSubmit" disabled="{{loading}}">
+    {{loading ? '提交中...' : '确认新增'}}
+</button>
+
+
 </view>
